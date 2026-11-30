@@ -1,0 +1,48 @@
+{
+  "name": "dsh-install-audit",
+  "version": "0.1.0",
+  "description": "Audit a DeepSeek Harness plugin before install: permissions, install scripts, patch rows and host overrides.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-install-audit": "./bin/dsh-install-audit.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.2-0 <0.3.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "audit",
+    "security",
+    "install"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerryLink/dsh-install-audit.git"
+  }
+}

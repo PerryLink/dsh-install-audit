@@ -1,0 +1,87 @@
+/**
+ * dsh-install-audit — a pre-install trust report for DSH plugins.
+ *
+ * The runtime tool audits a local plugin directory without network access. The
+ * CLI can also pack an npm spec first (`--allow-network`).
+ */
+import { auditDirectory, auditSpec, formatReport } from './lib/audit.mjs'
+
+export const name = 'dsh-install-audit'
+export const inject = ['tools']
+
+const OUTPUT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    ok: { type: 'boolean', required: true },
+    verdict: { type: 'string' },
+    score: { type: 'integer' },
+    name: { type: 'string' },
+    version: { type: 'string' },
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          severity: { type: 'string' },
+          code: { type: 'string' },
+          message: { type: 'string' },
+          file: { type: 'string' },
+          line: { type: 'integer' },
+          evidence: { type: 'string' },
+        },
+      },
+    },
+    report: { type: 'string' },
+    error: { type: 'string' },
+  },
+}
+
+function makeTool() {
+  return {
+    name: 'install_audit',
+    description: [
+      'Audit a DeepSeek Harness plugin before installing it (dsh-install-audit).',
+      '',
+      'Reports install-time scripts, child_process/eval use, filesystem writes, network hosts,',
+      'and whether cordis.patch.yml inserts new rows or overrides host rows. This is a fact',
+      'report, not a malware verdict: every finding names a file and, when possible, a line.',
+    ].join('\n'),
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        path: { type: 'string', description: 'Local plugin directory to audit.' },
+        spec: { type: 'string', description: 'npm package spec to pack and audit (requires allowNetwork).' },
+        allowNetwork: { type: 'boolean', description: 'Allow npm pack for a package spec.' },
+      },
+    },
+    output: {
+      schema: OUTPUT_SCHEMA,
+      render(_args, value) {
+        return [{ type: 'text', text: value.report ?? `install_audit: ${value.verdict ?? 'error'}` }]
+      },
+    },
+    async execute(args) {
+      try {
+        let result
+        if (typeof args.spec === 'string' && args.spec.trim()) {
+          if (args.allowNetwork !== true) throw new Error('spec audits require allowNetwork: true')
+          result = await auditSpec(args.spec.trim(), { allowNetwork: true })
+        } else {
+          result = auditDirectory(typeof args.path === 'string' && args.path.trim() ? args.path.trim() : process.cwd())
+        }
+        return { ok: true, ...result, report: formatReport(result) }
+      } catch (error) {
+        return { ok: false, error: String(error?.message ?? error) }
+      }
+    },
+  }
+}
+
+export function apply(ctx) {
+  ctx.effect(() => ctx.tools.register(makeTool()), 'dsh-install-audit: install_audit tool')
+}
+
+export { auditDirectory, auditSpec, formatReport }

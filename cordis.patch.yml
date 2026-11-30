@@ -1,0 +1,7 @@
+# dsh-install-audit bundle layer: register the install_audit tool.
+- insert:
+    - id: dsh-install-audit
+      name: dsh-install-audit
+      config:
+        # The runtime tool audits local directories; the CLI handles npm specs.
+        maxFiles: 500
