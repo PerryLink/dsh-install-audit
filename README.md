@@ -31,6 +31,9 @@ npx dsh-install-audit audit dsh-bili-scroll --allow-network
 
 # machine-readable
 npx dsh-install-audit audit ./my-plugin --json
+
+# standalone HTML report
+npx dsh-install-audit audit ./my-plugin --html --out audit.html
 ```
 
 Exit codes: `0` pass/review, `1` block, `2` usage/error.
@@ -57,6 +60,10 @@ The runtime tool does not use the network. Use the CLI for npm specs.
 
 The score starts at 100 and subtracts 40/20/8/2 for critical/high/medium/low.
 `block` below 40 or on any critical; `review` below 75 or on any high.
+
+`docs/`, `.github/`, `test/`, `tests/`, `bench/`, `examples/` and `fixtures/`
+are skipped by default: a CI workflow that fetches a URL is not evidence that
+the plugin fetches it at runtime.
 
 ## Difference from `dsh-audit-kit`
 

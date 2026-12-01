@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { auditDirectory, auditSpec, formatReport } from '../lib/audit.mjs'
+import { auditDirectory, auditSpec, formatHtml, formatReport } from '../lib/audit.mjs'
 
 async function fixture({ scripts = {}, patch = '- insert:\n    - id: hello\n      name: hello\n', source = 'export const x = 1\n' } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-install-audit-test-'))
@@ -59,4 +59,21 @@ test('formatReport includes the verdict and findings', async () => {
   const report = formatReport(auditDirectory(await fixture({ scripts: { postinstall: 'x' } })))
   assert.match(report, /BLOCK/)
   assert.match(report, /install-script/)
+})
+
+test('skips docs and CI directories to reduce false positives', async () => {
+  const dir = await fixture()
+  await mkdir(join(dir, '.github', 'workflows'), { recursive: true })
+  await writeFile(join(dir, '.github', 'workflows', 'ci.yml'), 'run: curl https://example.com\n')
+  await mkdir(join(dir, 'docs'), { recursive: true })
+  await writeFile(join(dir, 'docs', 'guide.md'), 'https://example.com\n')
+  const result = auditDirectory(dir)
+  assert.ok(!result.findings.some((finding) => finding.code === 'network'))
+})
+
+test('formatHtml is a standalone escaped report', async () => {
+  const html = formatHtml(auditDirectory(await fixture({ scripts: { postinstall: 'node <x>' } })))
+  assert.match(html, /<!doctype html>/)
+  assert.match(html, /BLOCK/)
+  assert.match(html, /&lt;x&gt;/)
 })
