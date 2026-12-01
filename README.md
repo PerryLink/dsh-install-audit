@@ -5,6 +5,8 @@
 > **Status:** npm publication is pending. Install from GitHub:
 > `dsh plugin add github:PerryLink/dsh-install-audit`.
 
+![dsh-install-audit report preview](docs/preview.svg)
+
 Audit a DeepSeek Harness plugin **before** you install it.
 
 The official plugin page says only "install packages you trust". This tool

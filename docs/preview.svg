@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="286" viewBox="0 0 920 286" role="img" aria-label="dsh-install-audit command preview">
+  <rect width="920" height="286" rx="12" fill="#0d1117"/>
+  <rect width="920" height="44" rx="12" fill="#161b22"/>
+  <rect y="32" width="920" height="12" fill="#161b22"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/><circle cx="46" cy="22" r="6" fill="#ffbd2e"/><circle cx="68" cy="22" r="6" fill="#27c93f"/>
+  <text x="896" y="27" text-anchor="end" fill="#8b949e" font-family="ui-monospace, Menlo, monospace" font-size="12">dsh-install-audit</text>
+  <g><text x="24" y="98" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">$ dsh-install-audit audit ./my-plugin</text>
+<text x="24" y="124" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15"># install audit: dsh-hello@1.0.0</text>
+<text x="24" y="150" fill="#d29922" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">verdict: REVIEW (score 72/100)</text>
+<text x="24" y="176" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">## findings</text>
+<text x="24" y="202" fill="#f85149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">- critical install-script [package.json]: scripts.postinstall runs at install time</text>
+<text x="24" y="228" fill="#f85149" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">- high shell-exec [index.js:3]: can start a child process</text>
+<text x="24" y="254" fill="#d29922" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15">- high patch-override [cordis.patch.yml]: overrides host row core-tools</text></g>
+</svg>
