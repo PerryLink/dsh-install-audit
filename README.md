@@ -1,5 +1,7 @@
 # dsh-install-audit
 
+[![DSH compatibility](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PerryLink/dsh-plugin-ci/main/compatibility/badge.json)](https://github.com/PerryLink/dsh-plugin-ci/blob/main/compatibility/README.md)
+
 Audit a DeepSeek Harness plugin **before** you install it.
 
 The official plugin page says only "install packages you trust". This tool
