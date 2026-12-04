@@ -73,6 +73,17 @@ the **install decision surface**: install-time hooks, the bundle patch diff
 against host rows, and a profile-aware report. It is designed to be called
 from the plugin-page confirmation flow, not only from a terminal.
 
+## Limits
+
+- DSH 0.2.3's plugin manager exposes `plugin-manager/install-state`,
+  `install-log` and `changed` events, but **no public pre-install gate**. This
+  package therefore cannot block the Web plugin-page install; run it before
+  `dsh plugin add`, or call the `install_audit` tool first. A real gate would
+  need a Host seam that does not exist yet.
+- The patch diff is a **row-level list** (`insert`/`override`/`remove` ids), not
+  a line-by-line source diff. The latter needs the host's patch merge output.
+- The scan is heuristic; it is a fact report, not a malware verdict.
+
 ## License
 
 MIT
