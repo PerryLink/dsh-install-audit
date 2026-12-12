@@ -12,8 +12,9 @@ export const inject = ['tools']
 const OUTPUT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
+  required: ['ok'],
   properties: {
-    ok: { type: 'boolean', required: true },
+    ok: { type: 'boolean' },
     verdict: { type: 'string' },
     score: { type: 'integer' },
     name: { type: 'string' },
