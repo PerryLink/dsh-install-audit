@@ -1,0 +1,33 @@
+[
+  {
+    "path": "docs/assets/dsh-install-audit-plugins-card-2026-12-13.png",
+    "kind": "plugins-card",
+    "real": true,
+    "illustrative": false,
+    "alt": "dsh-install-audit real DSH Web UI screenshot: the Plugins -> Installed plugin detail page showing the name dsh-install-audit, version v0.1.7 and component status 1 total · 1 running",
+    "caption": "Real DSH Web UI screenshot (not a render): the Plugins -> Installed plugin detail page after installing the package into an isolated DSH_HOME; the header shows the name \"dsh-install-audit\", the version badge v0.1.7 and the package id, and the Components section reports \"1 total · 1 running\".",
+    "captured_at": "2026-12-13T23:11:08+08:00",
+    "command": "dsh plugin --profile web add <repo>; dsh web --no-open --port <port>; playwright click Plugins -> Installed card -> detail page",
+    "selector": "button.CHBlSW_panelRow[hasText=\"Plugins\"] -> [data-plugin-package=\"dsh-install-audit\"] -> detail page .yiI2Ha_pageBody",
+    "dsh_version": "0.3.0-rc.1",
+    "dsh_build": "0.3.0-rc.1-bb6cdc3-dirty",
+    "browser": "Chromium (Playwright 1.61.1), headless, --no-sandbox, 1440x900 @1x",
+    "viewport": "1440x900",
+    "display_name": "dsh-install-audit",
+    "version_displayed": "v0.1.7",
+    "components": "1 total · 1 running",
+    "assertions": {
+      "installed_card_present": true,
+      "detail_page_opened": true,
+      "name_matches_card": true,
+      "version_badge": "v0.1.7",
+      "components": "1 total · 1 running",
+      "components_all_running": true,
+      "png_1440x900": true,
+      "png_bytes_le_400k": true,
+      "page_errors": []
+    },
+    "image_sha256": "9e2af83025cd5c0b990578c8b940c16e085482cd372b943afadc48adcaeaaa5d",
+    "image_bytes": 92804
+  }
+]
