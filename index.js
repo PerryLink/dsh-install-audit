@@ -35,6 +35,8 @@ const OUTPUT_SCHEMA = {
       },
     },
     report: { type: 'string' },
+    source: { type: 'string' },
+    truncated: { type: 'boolean' },
     error: { type: 'string' },
   },
 }

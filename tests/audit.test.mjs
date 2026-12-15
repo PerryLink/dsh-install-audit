@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { copyFile, mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -50,8 +51,40 @@ test('override rows are high severity', async () => {
   assert.ok(result.findings.some((finding) => finding.code === 'patch-override'))
 })
 
+test('remove rows are high severity', async () => {
+  const result = auditDirectory(
+    await fixture({ patch: '- remove:\n    - id: host-row\n      name: host-row\n' }),
+  )
+  assert.equal(result.verdict, 'review')
+  assert.ok(result.findings.some((finding) => finding.code === 'patch-remove'))
+})
+
+test('truncated scans are flagged and cannot pass silently', async () => {
+  const dir = await fixture()
+  await writeFile(join(dir, 'second.js'), 'export const y = 2\n')
+  const result = auditDirectory(dir, { maxFiles: 1 })
+  assert.equal(result.truncated, true)
+  assert.ok(result.findings.some((finding) => finding.code === 'scan-truncated'))
+  assert.notEqual(result.verdict, 'pass')
+})
+
 test('auditSpec accepts a local directory', async () => {
   const result = await auditSpec(await fixture())
+  assert.equal(result.verdict, 'pass')
+})
+
+test('auditSpec records source for a local tarball and extracts it safely', async () => {
+  const fixtureDir = await fixture()
+  const wrap = await mkdtemp(join(tmpdir(), 'dsh-install-audit-tar-'))
+  const packageDir = join(wrap, 'package')
+  await mkdir(packageDir, { recursive: true })
+  for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'README.md', 'LICENSE']) {
+    await copyFile(join(fixtureDir, file), join(packageDir, file))
+  }
+  const tarPath = join(wrap, 'plugin.tgz')
+  execFileSync('tar', ['-czf', tarPath, '-C', wrap, 'package'])
+  const result = await auditSpec(tarPath)
+  assert.equal(result.source, tarPath)
   assert.equal(result.verdict, 'pass')
 })
 
