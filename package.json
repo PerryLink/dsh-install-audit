@@ -1,6 +1,6 @@
 {
   "name": "dsh-install-audit",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Audit a DeepSeek Harness plugin before install: permissions, install scripts, patch rows and host overrides.",
   "type": "module",
   "main": "./index.js",
@@ -30,7 +30,7 @@
   },
   "engines": {
     "node": ">=24.9.0 <25",
-    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0"
   },
   "scripts": {
     "check": "pnpm test",
