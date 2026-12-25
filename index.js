@@ -4,7 +4,7 @@
  * The runtime tool audits a local plugin directory without network access. The
  * CLI can also pack an npm spec first (`--allow-network`).
  */
-import { auditDirectory, auditSpec, formatHtml, formatReport } from './lib/audit.mjs'
+import { INSTALL_AUDIT_SCHEMA, auditDirectory, auditSpec, formatHtml, formatReport } from './lib/audit.mjs'
 
 export const name = 'dsh-install-audit'
 export const inject = ['tools']
@@ -15,6 +15,7 @@ const OUTPUT_SCHEMA = {
   required: ['ok'],
   properties: {
     ok: { type: 'boolean' },
+    schema: { type: 'string' },
     verdict: { type: 'string' },
     score: { type: 'integer' },
     name: { type: 'string' },
@@ -87,4 +88,4 @@ export function apply(ctx) {
   ctx.effect(() => ctx.tools.register(makeTool()), 'dsh-install-audit: install_audit tool')
 }
 
-export { auditDirectory, auditSpec, formatHtml, formatReport }
+export { INSTALL_AUDIT_SCHEMA, auditDirectory, auditSpec, formatHtml, formatReport }
