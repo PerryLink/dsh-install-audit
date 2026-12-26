@@ -43,7 +43,7 @@ npx dsh-install-audit audit <package-spec> --allow-network
 作为 DSH 插件安装（注册 `install_audit` 运行时工具）：
 
 ```bash
-dsh plugin add github:PerryLink/dsh-install-audit
+dsh plugin --profile <name> add github:PerryLink/dsh-install-audit
 ```
 
 ## 核心能力

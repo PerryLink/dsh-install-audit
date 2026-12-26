@@ -43,7 +43,7 @@ npx dsh-install-audit audit <package-spec> --allow-network
 To install as a DSH bundle (exposing the `install_audit` runtime tool):
 
 ```bash
-dsh plugin add github:PerryLink/dsh-install-audit
+dsh plugin --profile <name> add github:PerryLink/dsh-install-audit
 ```
 
 ## Core Capabilities
