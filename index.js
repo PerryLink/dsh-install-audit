@@ -42,7 +42,14 @@ const OUTPUT_SCHEMA = {
   },
 }
 
-function makeTool() {
+function mergeSignals(fiberSignal, execSignal) {
+  const signals = [fiberSignal, execSignal].filter(Boolean)
+  if (signals.length === 0) return undefined
+  if (signals.length === 1) return signals[0]
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : signals[0]
+}
+
+function makeTool(fiberSignal) {
   return {
     name: 'install_audit',
     description: [
@@ -52,6 +59,7 @@ function makeTool() {
       'and whether cordis.patch.yml inserts new rows or overrides host rows. This is a fact',
       'report, not a malware verdict: every finding names a file and, when possible, a line.',
     ].join('\n'),
+    isConcurrencySafe: () => true,
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -67,8 +75,10 @@ function makeTool() {
         return [{ type: 'text', text: value.report ?? `install_audit: ${value.verdict ?? 'error'}` }]
       },
     },
-    async execute(args) {
+    async execute(args, exec) {
       try {
+        const signal = mergeSignals(fiberSignal, exec?.signal)
+        if (signal?.aborted) return { ok: false, error: 'install_audit aborted' }
         let result
         if (typeof args.spec === 'string' && args.spec.trim()) {
           if (args.allowNetwork !== true) throw new Error('spec audits require allowNetwork: true')
@@ -76,6 +86,7 @@ function makeTool() {
         } else {
           result = auditDirectory(typeof args.path === 'string' && args.path.trim() ? args.path.trim() : process.cwd())
         }
+        if (signal?.aborted) return { ok: false, error: 'install_audit aborted' }
         return { ok: true, ...result, report: formatReport(result) }
       } catch (error) {
         return { ok: false, error: String(error?.message ?? error) }
@@ -85,7 +96,9 @@ function makeTool() {
 }
 
 export function apply(ctx) {
-  ctx.effect(() => ctx.tools.register(makeTool()), 'dsh-install-audit: install_audit tool')
+  const fiberSignal = ctx?.fiber?.signal
+  if (fiberSignal?.aborted) return
+  ctx.effect(() => ctx.tools.register(makeTool(fiberSignal)), 'dsh-install-audit: install_audit tool')
 }
 
 export { INSTALL_AUDIT_SCHEMA, auditDirectory, auditSpec, formatHtml, formatReport }
