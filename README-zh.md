@@ -2,7 +2,7 @@
 
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
-[English](README.md) | 简体中文
+[English](README-en.md) | 简体中文
 
 **面向 DeepSeek Harness 插件的安装前事实审计工具——在安装前扫描生命周期脚本、动态执行、文件/外联表面与 `cordis.patch.yml` 宿主覆写。**
 
@@ -11,7 +11,7 @@
 ![dsh-install-audit 在 DeepSeek Harness 插件界面中的注册卡片](docs/assets/dsh-install-audit-plugins-card-2026-12-13.png)
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · Apache-2.0 · 零运行时依赖
+DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · 零运行时依赖
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -83,7 +83,7 @@ dsh plugin --profile <name> add github:PerryLink/dsh-install-audit
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25`
+- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
 - **运行时依赖**：零依赖
 
 ## 扩展与进阶
