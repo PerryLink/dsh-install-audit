@@ -42,11 +42,8 @@ const OUTPUT_SCHEMA = {
   },
 }
 
-function mergeSignals(fiberSignal, execSignal) {
-  const signals = [fiberSignal, execSignal].filter(Boolean)
-  if (signals.length === 0) return undefined
-  if (signals.length === 1) return signals[0]
-  return typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : signals[0]
+function isAborted(fiberSignal, execSignal) {
+  return Boolean(fiberSignal?.aborted || execSignal?.aborted)
 }
 
 function makeTool(fiberSignal) {
@@ -77,8 +74,7 @@ function makeTool(fiberSignal) {
     },
     async execute(args, exec) {
       try {
-        const signal = mergeSignals(fiberSignal, exec?.signal)
-        if (signal?.aborted) return { ok: false, error: 'install_audit aborted' }
+        if (isAborted(fiberSignal, exec?.signal)) return { ok: false, error: 'install_audit aborted' }
         let result
         if (typeof args.spec === 'string' && args.spec.trim()) {
           if (args.allowNetwork !== true) throw new Error('spec audits require allowNetwork: true')
@@ -86,7 +82,7 @@ function makeTool(fiberSignal) {
         } else {
           result = auditDirectory(typeof args.path === 'string' && args.path.trim() ? args.path.trim() : process.cwd())
         }
-        if (signal?.aborted) return { ok: false, error: 'install_audit aborted' }
+        if (isAborted(fiberSignal, exec?.signal)) return { ok: false, error: 'install_audit aborted' }
         return { ok: true, ...result, report: formatReport(result) }
       } catch (error) {
         return { ok: false, error: String(error?.message ?? error) }
@@ -97,7 +93,7 @@ function makeTool(fiberSignal) {
 
 export function apply(ctx) {
   const fiberSignal = ctx?.fiber?.signal
-  if (fiberSignal?.aborted) return
+  if (ctx?.fiber?.isDisposed || fiberSignal?.aborted) return
   ctx.effect(() => ctx.tools.register(makeTool(fiberSignal)), 'dsh-install-audit: install_audit tool')
 }
 
