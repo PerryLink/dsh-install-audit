@@ -5,6 +5,7 @@
  * CLI can also pack an npm spec first (`--allow-network`).
  */
 import { INSTALL_AUDIT_SCHEMA, auditDirectory, auditSpec, formatHtml, formatReport } from './lib/audit.mjs'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'dsh-install-audit'
 export const inject = ['tools']
@@ -93,7 +94,7 @@ function makeTool(fiberSignal) {
 
 export function apply(ctx) {
   const fiberSignal = ctx?.fiber?.signal
-  if (ctx?.fiber?.isDisposed || fiberSignal?.aborted) return
+  if (!isFiberLive(ctx)) return
   ctx.effect(() => ctx.tools.register(makeTool(fiberSignal)), 'dsh-install-audit: install_audit tool')
 }
 
