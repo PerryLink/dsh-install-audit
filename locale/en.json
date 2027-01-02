@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin Pre-Install Auditor (Deprecated)",
+    "description": "Pre-install fact auditor for DeepSeek Harness plugins (DEPRECATED 2026-12-06; new users should migrate to dsh-policy-ledger): inspects install scripts, runtime hooks, filesystem/network surfaces, and cordis.patch.yml overrides.",
+    "detail": "docs/MARKET-en.md"
+  }
+}

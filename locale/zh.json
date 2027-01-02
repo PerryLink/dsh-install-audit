@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件安装前事实审计（已弃用，兼容保留）",
+    "description": "面向 DeepSeek Harness 的插件安装前事实审计工具（2026-12-06 起已弃用，建议新用户迁移至 dsh-policy-ledger）：检查安装脚本、执行钩子、文件/网络面与 cordis.patch.yml 宿主覆盖项。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}

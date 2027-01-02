@@ -1,66 +1,83 @@
+<div align="center">
+
 # dsh-install-audit
 
-[![npm version](https://img.shields.io/npm/v/dsh-install-audit?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-install-audit)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-install-audit?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-install-audit?ref=badge)
+**Pre-install fact auditor for DeepSeek Harness plugins: inspects install scripts, runtime execution hooks, filesystem/network surfaces, and `cordis.patch.yml` host overrides.**
 
-[简体中文](README.md) · [English](README-en.md)
+[简体中文](README.md) | **English** | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-**Audit a DeepSeek Harness plugin before install: permissions, install scripts, patch rows and host overrides.**
+`v0.1.13` · DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · [Apache-2.0](LICENSE) · [Market Details](docs/MARKET-en.md)
 
-<!-- automd:compat -->
-> Compatibility: DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · License `Apache-2.0`
-<!-- /automd:compat -->
+</div>
 
-> Community plugin maintained by PerryLink (not affiliated with DeepSeek).
+> **DEPRECATED (`2026-12-06`)**: This package is retained for compatibility only and is hidden from default plugin lists (`listedByDefault: false`). New users should adopt **`dsh-policy-ledger`**, which consolidates audit and provenance workflows.
+
+`dsh-install-audit` (Cordis row ID `perrylink-install-audit`) scans a local plugin directory, `.tgz` tarball, or npm spec before a plugin enters your DeepSeek Harness profile, producing a 0–100 score and a `pass`, `review`, or `block` recommendation.
 
 ## Quick Start
 
-1. Install in your DSH profile:
+1. Run the CLI directly against a local directory or tarball:
+
+```bash
+npx dsh-install-audit audit ./my-plugin
+npx dsh-install-audit audit ./my-plugin-1.0.0.tgz
+npx dsh-install-audit audit ./my-plugin --html --out audit.html
+```
+
+2. To install as a DSH bundle exposing `install_audit` (compatibility maintenance only; new setups should use `dsh-policy-ledger`):
 
 ```bash
 dsh plugin --profile <name> add dsh-install-audit
 ```
 
-2. Verify the plugin is mounted:
+3. Try this first prompt:
 
-```bash
-# macOS / Linux
-dsh --profile <name> --dump-config | grep -A4 'perrylink-install-audit'
-# Windows PowerShell
-dsh --profile <name> --dump-config | Select-String 'perrylink-install-audit' -Context 0,4
+> Run `install_audit` on `/abs/path/to/plugin` to inspect install scripts, runtime hooks, and `cordis.patch.yml` host overrides before installing.
+
+## Core Capabilities
+
+- **Install-script detection**: Flags `preinstall`, `install`, and `postinstall` lifecycle hooks as critical findings.
+- **Runtime execution & host surface checks**: Flags `child_process`, `exec`, `spawn`, `eval`, `new Function`, `process.env` reads, filesystem writes, and external URLs.
+- **Cordis patch row auditing**: Distinguishes additive `insert` rows from host-targeting `override` and `remove` rows.
+- **Deterministic scoring & report formats**: Starts at 100 (deducting 40/20/8/2); supports terminal summaries, `--json`, and standalone `--html --out` reports with exit codes `0` (pass/review), `1` (block), and `2` (usage/error).
+
+## Commands, Tools & UI
+
+| Surface | Name | Purpose |
+| --- | --- | --- |
+| CLI | `dsh-install-audit audit <target>` | Audit a local directory, `.tgz` tarball, or npm spec (`--allow-network`, `--json`, `--html --out`) |
+| Agent tool | `install_audit` | Offline pre-install audit inside DSH taking `{ "path": "/abs/path/to/plugin" }` |
+
+See [docs/configuration.md](docs/configuration.md) for full CLI flags, exit codes, and the severity matrix.
+
+## Configuration
+
+Ships with `listedByDefault: false` in `package.json`; runtime scan limits can be configured in `cordis.patch.yml`:
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `maxFiles` | `500` | Maximum number of files scanned per local plugin directory by `install_audit` |
+
+```yaml
+- insert:
+    - id: perrylink-install-audit
+      name: dsh-install-audit
+      config:
+        maxFiles: 500
 ```
 
-3. Uninstall anytime:
+## Security Boundaries & Compatibility
 
-```bash
-dsh plugin --profile <name> remove dsh-install-audit
-```
-
-### Try this first after install
-
-> Use dsh-install-audit to run a quick dry-run check on my current workspace and summarize the results.
-
-### Install from DSH Desktop Marketplace
-
-Browse all PerryLink plugins inside DSH Desktop: **Marketplace -> Sources -> Add Source -> paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **-> Select**. Installation still goes through npm identity verification and your confirmation.
-
-## Capabilities
-
-- **Declared Capabilities**: `tools:register`
-- **DSH 0.4.0-rc.1 Ready**: Uses Cordis 4.x lifecycle management, cancellation propagation, and strict schema validation.
-
-## Permissions & Security Boundary
-
-- **Declared Capabilities**: `tools:register`
-- **Local-First Execution**: Runs inside your local DeepSeek Harness runtime with zero telemetry sent to PerryLink.
-- **Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `>=24.9.0 <25 || >=26.13.1`.
+- **Fact report, not a malware verdict**: Heuristic hits indicate items for manual review; a clean report does not guarantee safety and a hit does not prove malicious intent.
+- **Offline runtime tool**: The in-DSH `install_audit` tool never accesses the network; only CLI `--allow-network` packs remote npm specs to a temporary folder without running install scripts.
+- **No host pre-install blocking hook**: Invoke `dsh-install-audit` or `install_audit` before installing plugins.
+- **Compatibility & migration**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`, Node.js `^24.22.3 || >=26.13.1`, zero runtime dependencies. Deprecated on `2026-12-06`; migrate to `dsh-policy-ledger` (see [docs/family.md](docs/family.md)).
 
 ## Development & License
 
 ```bash
 pnpm install
-pnpm test
+pnpm run check
 ```
 
-Released under the Apache-2.0 License.
+Licensed under [Apache-2.0](LICENSE). See [docs/MARKET-en.md](docs/MARKET-en.md) and [docs/MARKET-zh.md](docs/MARKET-zh.md) for market details.

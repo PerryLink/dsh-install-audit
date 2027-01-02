@@ -1,37 +1,22 @@
+<div align="center">
+
 # dsh-install-audit
 
-[![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
+**面向 DeepSeek Harness 插件的安装前静态事实审计工具：检查生命周期安装脚本、动态代码执行钩子、文件/网络面与 `cordis.patch.yml` 宿主覆盖项。**
 
-English | [简体中文](README-zh.md)
+**简体中文** | [English](README-en.md) | [繁體中文](README-zh-TW.md) | [日本語](README-ja.md) | [한국어](README-ko.md) | [हिन्दी](README-hi.md) | [Español](README-es.md) | [Português](README-pt.md) | [Français](README-fr.md) | [Deutsch](README-de.md) | [Русский](README-ru.md)
 
-**Pre-install fact auditor for DeepSeek Harness plugins — inspects install scripts, code execution hooks, filesystem/network surfaces, and `cordis.patch.yml` host overrides before you install.**
+`v0.1.13` · DSH `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0` · Node `^24.22.3 || >=26.13.1` · [Apache-2.0](LICENSE) · [市场详情](docs/MARKET-zh.md)
 
-> **DEPRECATED (`2026-12-06`)**: This package is retained for compatibility only and is hidden from default plugin lists (`listedByDefault: false`). New users should adopt [`dsh-policy-ledger`](https://github.com/PerryLink/dsh-policy-ledger).
+</div>
 
-![dsh-install-audit registered in the DeepSeek Harness Web UI](docs/assets/dsh-install-audit-plugins-card-2026-12-13.png)
+> **已弃用（`DEPRECATED 2026-12-06`）**：本包仅为存量兼容保留，默认不在插件列表展示（`listedByDefault: false`）。新部署用户请直接采用 **`dsh-policy-ledger`**（整合审计与来源溯源工作流）。
 
-<!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` PTC default mode compatible) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime dependencies
-<!-- /automd:compat -->
+`dsh-install-audit`（Cordis 行 ID `perrylink-install-audit`）在第三方插件写入你的 DSH profile 之前扫描本地目录、`.tgz` 压缩包或 npm 包，输出 0–100 分数与 `pass` / `review` / `block` 建议，帮助人工复核高危变更。
 
-<!-- automd:npm-downloads -->
-> npm 累计下载量：**747**（2026-12-19 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-21/dsh-install-audit)；npm 官方口径，含 CI/镜像/爬虫）
-<!-- /automd:npm-downloads -->
+## 快速上手
 
-
-### Try This First
-
-> Run `install_audit` on `/abs/path/to/plugin` to inspect install scripts, runtime hooks, and `cordis.patch.yml` host overrides before installing.
-
-## Overview
-
-`dsh-install-audit` turns "only install packages you trust" into a concrete, repeatable fact report before a DeepSeek Harness (DSH) plugin enters your profile. It scans a local directory, tarball, or (in CLI `--allow-network` mode) an npm spec packed to a temporary folder without installing it.
-
-The report surfaces install-time lifecycle scripts, process spawning or dynamic code evaluation, filesystem writes, external URLs, and row-level `cordis.patch.yml` changes (`insert`, `override`, `remove`), outputting a 0–100 score and a `pass`, `review`, or `block` recommendation.
-
-## Quick Start
-
-Run the CLI directly against a local directory or tarball:
+1. 使用 CLI 直接审计本地目录或 `.tgz` 压缩包（零安装执行）：
 
 ```bash
 npx dsh-install-audit audit ./my-plugin
@@ -39,89 +24,60 @@ npx dsh-install-audit audit ./my-plugin-1.0.0.tgz
 npx dsh-install-audit audit ./my-plugin --html --out audit.html
 ```
 
-To inspect an npm spec without installing it:
+2. 如需作为 DSH 插件挂载 `install_audit` 运行时工具（仅限兼容维护场景，新用户建议使用 `dsh-policy-ledger`）：
 
 ```bash
-npx dsh-install-audit audit <package-spec> --allow-network
+dsh plugin --profile <name> add dsh-install-audit
 ```
 
-To install as a DSH bundle (exposing the `install_audit` runtime tool):
+3. 装完后第一句试试：
 
-```bash
-dsh plugin --profile <name> add github:PerryLink/dsh-install-audit
-```
+> 对 `/abs/path/to/plugin` 执行 `install_audit`，检查安装脚本、执行钩子与 `cordis.patch.yml` 宿主覆盖项。
 
-## Core Capabilities
+## 核心能力
 
-- **Install-script detection**: Flags `preinstall`, `install`, and `postinstall` hooks as critical findings.
-- **Runtime execution & host surface checks**: Flags `child_process`, `exec`, `spawn`, `eval`, `new Function`, `process.env` reads, filesystem writes, and external URLs.
-- **Cordis patch row auditing**: Distinguishes additive `insert` rows from `override` and `remove` rows targeting host components.
-- **Deterministic scoring & exit codes**: Starts at `100` (deducting 40/20/8/2 for critical/high/medium/low); returns exit code `0` (pass/review), `1` (block), or `2` (usage/error).
-- **Multiple output formats**: Supports human-readable terminal summaries, `--json`, and standalone `--html --out <file>` reports.
+- **安装脚本检测**：将 `preinstall`、`install`、`postinstall` 生命周期钩子标为严重（critical）命中。
+- **运行时执行与宿主面检查**：检测 `child_process`、`exec`、`spawn`、`eval`、`new Function`、`process.env` 读取、文件写入与外联 URL。
+- **Cordis 补丁行级审计**：区分增量 `insert` 行与针对宿主组件的 `override` / `remove` 行。
+- **确定性评分与多格式输出**：满分 100（按 40/20/8/2 扣分），支持终端摘要、`--json` 与独立 `--html --out` 报告，退出码 `0`（pass/review）、`1`（block）、`2`（用法/错误）。
 
-## How It Works
+## 命令、工具与界面
 
-1. **Target Acquisition**: Reads a local directory or tarball directly; when `--allow-network` is passed on the CLI for an npm spec, packs the package into a temporary directory without running install scripts.
-2. **Heuristic Scan**: Traverses runtime source files and manifests while skipping non-runtime directories (`docs/`, `.github/`, `test/`, `tests/`, `bench/`, `examples/`, `fixtures/`) by default.
-3. **Scoring & Verdict**: Aggregates rule hits into a score and maps results to `block` (score `< 40` or any critical finding), `review` (score `< 75` or any high finding), or `pass`.
-
-## Commands, Tools & UI
-
-| Surface | Name | Purpose |
+| 入口 | 名称 | 用途 |
 | --- | --- | --- |
-| CLI | `dsh-install-audit audit <target>` | Audit a local directory, `.tgz` tarball, or npm spec (`--allow-network`, `--json`, `--html --out`) |
-| Agent tool | `install_audit` | Offline pre-install audit inside DSH taking `{ "path": "/abs/path/to/plugin" }` |
+| CLI | `dsh-install-audit audit <target>` | 审计本地目录、`.tgz` 或 npm 包（`--allow-network`、`--json`、`--html --out`） |
+| 运行时工具 | `install_audit` | DSH 内部离线审计 `{ "path": "/abs/path/to/plugin" }` |
 
-Full CLI flags, exit codes, and scoring rules are documented in [docs/configuration.md](docs/configuration.md).
+完整 CLI 参数、退出码与严重度表见 [docs/configuration.md](docs/configuration.md)。
 
-## Configuration
+## 配置
 
-`dsh-install-audit` requires no mandatory runtime config keys and ships with `listedByDefault: false` in `package.json`. See [docs/configuration.md](docs/configuration.md) for CLI flags, tool inputs, and the complete severity table.
+本插件在 `package.json` 中默认设置 `listedByDefault: false`，可通过 `cordis.patch.yml` 配置运行时扫描上限：
 
-## Security Boundaries, Permissions & Known Limitations
+| 键 | 默认值 | 说明 |
+| --- | --- | --- |
+| `maxFiles` | `500` | `install_audit` 运行时工具单次扫描本地插件目录的最大文件数 |
 
-- **Fact report, not a malware verdict**: Heuristic hits indicate areas to inspect manually; a clean report does not guarantee safety, and a hit does not prove malicious intent.
-- **No host pre-install gate**: DSH does not expose a public pre-install blocking hook for Web plugin-page installs; invoke `dsh-install-audit` or `install_audit` before running `dsh plugin add`.
-- **Offline runtime tool**: The in-DSH `install_audit` tool never accesses the network; use the CLI with `--allow-network` for remote npm specs.
-- **Row-level patch diff**: Reports `insert` / `override` / `remove` row IDs rather than a line-by-line merged YAML diff.
-
-## Compatibility
-
-- **DeepSeek Harness**: `>=0.4.0-rc.1 <0.5.0-0` (compatible with `0.4.1-alpha.1` PTC default mode)
-- **Node.js**: `^24.22.3 || >=26.13.1`
-- **Runtime dependencies**: Zero
-
-## Extensions & Advanced Usage
-
-- **CI pre-merge gate**: Run `dsh-install-audit audit ./plugin --json` in CI to fail builds (exit code `1`) on unexpected install scripts or host patch overrides.
-- **Migrating to `dsh-policy-ledger`**: New installations should transition to [`dsh-policy-ledger`](https://github.com/PerryLink/dsh-policy-ledger), which consolidates audit and provenance workflows.
-
-## FAQ
-
-**Does auditing an npm spec execute its `postinstall` script?**
-No. With `--allow-network`, the CLI packs the tarball into a temporary directory for static inspection without installing or executing lifecycle scripts.
-
-**Why are `.github/` and `tests/` skipped by default?**
-Workflows and test fixtures frequently contain URLs or shell helpers that never run in production; skipping them reduces false positives.
-
-**Should I install this on a new DSH setup?**
-No. This package was deprecated on `2026-12-06`; use [`dsh-policy-ledger`](https://github.com/PerryLink/dsh-policy-ledger) instead.
-
-## Ecosystem & Interoperability
-
-`dsh-install-audit` is part of the PerryLink DeepSeek Harness plugin family and has been superseded by `dsh-policy-ledger`. See [docs/family.md](docs/family.md) for the complete PerryLink plugin catalog.
-
-## Development & License
-
-```bash
-pnpm test
+```yaml
+- insert:
+    - id: perrylink-install-audit
+      name: dsh-install-audit
+      config:
+        maxFiles: 500
 ```
 
-Licensed under the [Apache-2.0](LICENSE) License.
+## 安全边界与兼容性
 
-<!-- automd:footer -->
+- **事实报告而非恶意定性**：启发式命中仅提供人工审查线索，无命中不保证绝对安全，命中也不代表存在恶意。
+- **离线运行时工具**：DSH 内的 `install_audit` 严格离线不联网；仅 CLI 显式传入 `--allow-network` 时才会拉包到临时目录做静态检查（不执行生命周期脚本）。
+- **无宿主前置拦截钩子**：请先执行 `dsh-install-audit` / `install_audit` 复核，再决定是否安装插件。
+- **兼容版本与迁移**：支持 DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`、Node.js `^24.22.3 || >=26.13.1`、零运行时依赖。本包已于 `2026-12-06` 弃用，新场景请迁移至 `dsh-policy-ledger`（插件家族目录见 [docs/family.md](docs/family.md)）。
 
-### 从 DSH Desktop 市场安装
+## 开发与许可证
 
-所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
-<!-- /automd:footer -->
+```bash
+pnpm install
+pnpm run check
+```
+
+基于 [Apache-2.0](LICENSE) 许可证发布。市场详情见 [docs/MARKET-zh.md](docs/MARKET-zh.md) 与 [docs/MARKET-en.md](docs/MARKET-en.md)。
